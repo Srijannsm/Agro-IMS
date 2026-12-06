@@ -1,41 +1,59 @@
-inventory = [
-    {"name": "Onions", "quantity": 100, "units": "kg"},
-    {"name": "Marigold", "quantity": 50, "units": "kg"},
-    {"name": "Papaya", "quantity": 30, "units": "kg"},
-]
+movements = [
+        {"name": "Onions", "change": +100, "reason": "harvest", "date": "2083.08.22"},
+        {"name": "Onions", "change": -10, "reason": "sell", "date": "2083.09.22"},
+        {"name": "Marigold", "change": -10, "reason": "sell", "date": "2083.09.22"},
+        {"name": "Onions", "change": +100, "reason": "harvest", "date": "2083.10.22"},
+        {"name": "Onions", "change": -50, "reason": "sell", "date": "2083.11.22"},
+    ]
 
-def show_stock(inventory):
-    for item in inventory: 
-       print(f"{item['name']} : {item['quantity']} {item['units']}")
+def get_stock(movements, name):
+        qty = 0
+        for item in movements:
+            if (item['name'] == name):
+                qty += item['change']
+                
+        return qty   
 
-def add_stock(inventory, name, amount):
-    for item in inventory:
-        if name == item['name']:
-            item['quantity'] += amount    
-            return (f"{item['name']} is increased by {amount} {item['unit']}")
-        
-    return "NO SUCH ITEM IS LISTED ON YOUR INVENTORY"
-        
+print(f"Onions: {get_stock(movements, 'Onions')} kg")
 
-def remove_stock(inventory, name, amount):
-    for item in inventory:
-            if (name == item['name']):
-                if (amount <= item['quantity']):
-                    item['quantity'] -= amount    
-                    return (f"{item['name']} is decreased by {amount} {item['unit']}")
-            
-                else:
-                    return (f"Not enough {item['name']} : have {item['quantity']} {item['units']}, asked for {amount} {item['units']}")
-            
-    return "NO SUCH ITEM IS LISTED ON YOUR INVENTORY"
+def add_stock(movements, name, amount, reason, date):
+        if amount <= 0:
+            return ("Can't add this amount to the stock : Amount must be greater than 0")
+        else:
+            movements.append(
+                {"name": name, "change": amount, "reason": reason, "date": date},
+            )
+        return (f"{name} is increased by {amount} kgs in stock")
 
+print(add_stock(movements, 'Marigold', 20, 'harvest', '2083.11.25'))
+print(add_stock(movements, 'Onions', -5, 'harvest', '2083.11.25'))
+print(movements)
 
-# name = input ("Enter the name of Item")                
-# amount = int(input ("Enter the amount of quantity"))
+def remove_stock(movements, name, amount, reason, date):
+        if amount <= 0:
+                return ("Can't remove this amount from the stock : Amount must be greater than 0")
+        current = get_stock(movements, name)
+        if (current < amount ):
+            return (f"Not enough {name}: have {current} kg, asked for {amount} kg.")
+        else:
+            movements.append(
+                {"name": name, "change": -amount, "reason": reason, "date": date},
+            )
+        return (f"{name} is reduced by {amount} kgs from the stock")
 
+print(remove_stock(movements, 'Onions', -50, 'Sell', '2083.11.25'))
+print(movements)
+print(f"Onions: {get_stock(movements, 'Onions')} kg")
 
-print(add_stock(inventory, "Marigold", 10))
-print(remove_stock(inventory, "Marigold", 25))
-print(remove_stock(inventory, "Marigold", 1000))
-print(remove_stock(inventory, "Banana", 1000))
-show_stock(inventory)        
+def get_history(movements, name):
+        history = []
+        for item in movements:
+            if item['name'] == name:
+                history.append({
+                    'date': item['date'],
+                    'change': item['change'], 
+                    'reason': item['reason']   
+                })
+        return history
+
+print(f" History of Onions : {get_history(movements, 'Onions')}")
